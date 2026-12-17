@@ -2,7 +2,7 @@ import {readFile, stat} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
-import {games, origin, routes} from './content.mjs';
+import {games, origin, routes, showOneStoreBetaPlan} from './content.mjs';
 import {pages, requestFile} from './public.mjs';
 import {screenshots} from './screenshots.mjs';
 
@@ -50,6 +50,12 @@ for (const prefix of ['', 'en/']) {
   const studio = html.get(prefix + routes.studio + 'index.html');
   const gallery = html.get(prefix + routes.gallery + 'index.html');
   const detail = html.get(prefix + routes['elysia-queens-tactics'] + 'index.html');
+  const news = html.get(prefix + routes.news + 'index.html');
+  for (const [section,body] of [['news',news],['detail',detail]]) {
+    if (body.includes('id="beta"') !== showOneStoreBetaPlan) issues.push(prefix+section+': beta visibility');
+    if (!showOneStoreBetaPlan && /베타게임존|Beta Game Zone|#beta|class="beta-panel"/i.test(body)) issues.push(prefix+section+': beta plan still present');
+  }
+  if (detail.includes('href="#beta"') !== showOneStoreBetaPlan) issues.push(prefix+'detail: beta navigation');
   if (!studio.includes('id="founder"') || !studio.includes('href="/assets/media/founder-desk-1600.webp"')) issues.push(prefix+'studio: missing founder section or full photograph');
   if (!gallery.includes('id="artwork"') || !gallery.includes('id="screenshots"')) issues.push(prefix+'gallery: missing visual section');
   for (const shot of screenshots) {

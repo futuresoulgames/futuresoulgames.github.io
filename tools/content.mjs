@@ -17,7 +17,7 @@ export const games = [{
   platform: 'Android / iOS',
   cards: '1,421', illustrations: '1,421', ordinary: '1,272', platinum: '149',
   // Set only after verifying at least 60 seconds of real gameplay and anonymous viewing.
-  gameplayVideoUrl: '',
+  gameplayVideoUrl: 'https://www.youtube.com/watch?v=1iL1Jt4qBSQ',
   art: [
     ['harin','달밤의 순찰궁수 하린','Harin, archer of the night watch'],
     ['rosalba','로잘바','Rosalba'],
@@ -29,6 +29,8 @@ export const games = [{
 }];
 for (const game of games) routes[game.id] = 'games/' + game.id + '/';
 
+// Re-enable after confirming the details, then run node tools/render.mjs.
+export const showOneStoreBetaPlan = false;
 export const betaFacts = [
   ['희망 일정', 'Proposed dates', '2027년 1월 12일–25일', 'January 12–25, 2027'],
   ['목표 플레이 기간', 'Playtime goal', '누적 7일 이상', 'At least 7 cumulative days'],

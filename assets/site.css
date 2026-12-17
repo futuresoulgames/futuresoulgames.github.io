@@ -162,10 +162,28 @@ dialog img { display: block; width: auto; max-width: 94vw; height: auto; max-hei
 .viewer-top button:hover { border-color: var(--gold); color: var(--gold) }
 .video-slot { display: flex; align-items: center; gap: 25px; background: var(--panel); border-radius: 12px; padding: 36px }
 .video-slot p { margin-top: 6px }
-.video-slot:has(iframe) { padding: 0 }
-.video-slot iframe { width: 100%; aspect-ratio: 16/9; border: 0 }
+#gameplay-video + #readiness { padding-top: 0 }
+.video-slot[data-video] { padding: 0; width: min(100%,960px); margin: auto; background: #060b19 }
+.video-cover { display: grid; position: relative; width: 100%; aspect-ratio: 16/9; overflow: hidden; border-radius: inherit; place-items: center }
+.video-cover img { position: absolute; width: 100%; height: 100%; object-fit: cover; opacity: .74 }
+.video-cover span { display: inline-flex; align-items: center; gap: 12px; padding: 12px 24px; position: absolute; bottom: 8%; border: 1px solid var(--gold); background: #0a142bf2; color: #fff4da; border-radius: 30px; box-shadow: 0 4px 16px #04081699; font-size: clamp(14px,1.4vw,18px); font-weight: 700 }
+.video-cover span::before { content: ''; border-left: .78em solid var(--gold); border-block: .5em solid transparent }
+.video-cover:is(:hover,:focus-visible) span { background: #203554; color: white }
+.video-slot iframe { width: 100%; aspect-ratio: 16/9; border: 0; border-radius: inherit }
 .film-icon { flex: none; height: 36px; width: 50px; border: 2px solid #bfa9f1; border-radius: 6px; display: grid; place-items: center }
 .film-icon::before { content: ''; border-left: 12px solid #d1bbff; border-block: 8px solid transparent }
+/* When there are no announcements, let the illustrated introduction fill the available space. */
+body:has(main > .intro.illustrated:only-child) { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh }
+main:has(> .intro.illustrated:only-child) { display: grid; flex: 1 }
+main > .intro.illustrated:only-child { display: grid }
+@media (min-width: 761px) {
+  .intro.illustrated:only-child figure { align-self: stretch }
+  .intro.illustrated:only-child img { height: 100%; object-fit: cover; object-position: 50% 40% }
+}
+@media (max-width: 760px) {
+  .intro.illustrated:only-child figure { flex: 1; display: grid }
+  .intro.illustrated:only-child img { height: 100%; object-fit: cover; object-position: 50% 30% }
+}
 .updates { padding-top: var(--space) }
 .beta-panel { padding: clamp(28px,3.6vw,56px); background: linear-gradient(120deg,#182b4f,#131b34); border-radius: 14px; border: 1px solid #54669875; align-items: start; gap: 7% }
 .beta-panel p:not(.eyebrow), .contact-layout p:not(.eyebrow) { margin-block: 16px }
@@ -236,8 +254,8 @@ dialog img { display: block; width: auto; max-width: 94vw; height: auto; max-hei
   .facts dt { font-size: 14px }
   .art-grid { grid-template-columns: repeat(2,1fr); gap: 20px 14px }
   .screens { gap: 18px 12px }
-  .jumpbar nav { display: grid; grid-template-columns: repeat(3,1fr); text-align: center; gap: 0 }
-  .jumpbar a { padding: 10px 0; font-size: 14px }
+  .jumpbar nav { text-align: center; gap: 0 }
+  .jumpbar a { flex: 0 0 calc(100% / 3); padding: 10px 0; font-size: 14px }
   .stats { margin: 20px 0 32px; grid-template-columns: 1.02fr 1fr .98fr }
   .stats span { font-size: 13px }
   .stats strong { font-size: clamp(29px,8vw,40px) }

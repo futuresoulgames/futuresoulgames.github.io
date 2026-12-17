@@ -55,6 +55,8 @@ for (const link of document.querySelectorAll('[data-fullscreen]')) {
 }
 
 for (const slot of document.querySelectorAll('[data-video]')) {
+  // Without an HTTP referrer the embedded player can fail. Keep the direct link in offline previews.
+  if (location.protocol === 'file:') continue;
   const link = slot.querySelector('[data-play]');
   const source = new URL(link.href);
   const id = source.hostname === 'youtu.be' ? source.pathname.slice(1) : source.searchParams.get('v');
@@ -64,8 +66,8 @@ for (const slot of document.querySelectorAll('[data-video]')) {
     event.preventDefault();
     const frame = document.createElement('iframe');
     frame.title = english ? 'Official gameplay video' : '공식 게임 플레이 영상';
-    frame.src = 'https://www.youtube-nocookie.com/embed/' + id;
-    frame.allow = 'encrypted-media; picture-in-picture; fullscreen';
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&playsinline=1';
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     frame.allowFullscreen = true;
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
     slot.replaceChildren(frame);

@@ -1,7 +1,7 @@
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { origin, email, lounge, routes, games, betaFacts, gameplaySections, readiness } from './content.mjs';
+import { origin, email, lounge, routes, games, showOneStoreBetaPlan, betaFacts, gameplaySections, readiness } from './content.mjs';
 import { screenshots } from './screenshots.mjs';
 
 import {homePage} from './home.mjs';
@@ -50,6 +50,7 @@ function edition(lang, page) {
   const status = t('출시 준비 중','Preparing for release');
   const details = t('게임 자세히 보기','Explore the game');
   const studioLabel = t('스튜디오 소개','About the studio');
+  const newsDescription = t('엘시아 퀸즈 택틱스의 개발 소식과 공지사항은 공식 라운지에서 확인하실 수 있습니다.', 'Visit our official community for Elysia Queens Tactics development updates and announcements.');
   const betaTitle = t('원스토어 베타게임존 참여 계획','ONE store Beta Game Zone plans');
   const betaDescription = t('엘시아 퀸즈 택틱스로 원스토어 베타게임존 참여를 신청하는 단계입니다. 선정 여부와 실제 일정은 추후 공식 라운지에서 안내합니다.', 'The studio is applying to the ONE store Beta Game Zone with Elysia Queens Tactics. Selection and dates are pending. Updates will be shared in the official lounge.');
   const beta = () => `<article class="beta-panel" id="beta"><div>${eyebrow('ONE STORE · BETA GAME ZONE')}<h2>${betaTitle}</h2><p>${betaDescription}</p><p>${t('선정 시 공식 라운지에서 전투 난이도, 성장 속도, 접속 안정성에 관한 피드백을 모아 개선에 반영할 계획입니다.', 'If selected, the studio will collect feedback in the official lounge and use it to improve battle difficulty, progression and connection stability.')}</p><a class="text-link" href="${lounge}">${t('네이버 공식 게임 라운지','Official NAVER Game Lounge')}</a></div>${rows(betaFacts.map(([k,e,a,b])=>[t(k,e),t(a,b)]))}</article>`;
@@ -109,9 +110,9 @@ function edition(lang, page) {
        ${mediaGallery()}
        <div class="wrap news-foot">${link(product.id,t('게임 소개 보기','Explore the game'))}</div>`;
   }
-  function invitation(kicker,title,desc,image,alt){
+  function invitation(kicker,title,desc,image,alt,extra = ''){
     return `<section class="intro illustrated"><div class="wrap intro-body">
-      <div class="intro-text">${eyebrow(kicker)}<h1>${title}</h1><p>${desc}</p></div>
+      <div class="intro-text">${eyebrow(kicker)}<h1>${title}</h1><p>${desc}</p>${extra}</div>
       <figure><img src="${base}${image}-1200.webp" width="1200" height="675" alt="${escape(alt)}" fetchpriority="high" decoding="async"></figure>
     </div></section>`;
   }
@@ -132,6 +133,10 @@ function edition(lang, page) {
     </section>`;
   }
   function news() {
+    if (!showOneStoreBetaPlan) {
+      const links = `<div class="intro-links"><a href="${lounge}">${t('네이버 공식 라운지','Official NAVER Game Lounge')} ↗</a>${link(product.id,t('엘시아 퀸즈 택틱스 소개 보기','Explore Elysia Queens Tactics'))}</div>`;
+      return invitation('NEWS',t('스튜디오 소식','Studio news'),newsDescription,'harin',t('달빛 아래 순찰하는 하린','Harin in the moonlight'),links);
+    }
     return `${invitation('NEWS',t('스튜디오 소식','Studio news'),t('첫 작품 엘시아 퀸즈 택틱스의 개발 소식과 테스트 계획을 전합니다.', 'Development updates and playtest plans for Elysia Queens Tactics.'),'harin',t('달빛 아래 순찰하는 하린','Harin in the moonlight'))}
     <div class="wrap updates">${beta()}<div class="news-foot">${link(product.id,t('엘시아 퀸즈 택틱스 소개 보기','Explore Elysia Queens Tactics'))}</div></div>`;
   }
@@ -149,19 +154,29 @@ function edition(lang, page) {
     </div></section>`;
   }
   function video(item) {
-    const videoNotice = item.gameplayVideoUrl
-      ? t('재생을 선택하면 YouTube에 연결됩니다.','Select play to connect to YouTube.')
-      : t('공식 영상이 준비되면 이곳에 공개합니다.','The official recording will be available here once it is ready.');
-    return `<section class="wrap section top-rule" id="gameplay-video">${head('GAMEPLAY VIDEO',t('플레이 영상','Gameplay video'))}<div class="video-slot" ${item.gameplayVideoUrl ? `data-video="${escape(item.gameplayVideoUrl)}"` : ''}><div class="film-icon" aria-hidden="true"></div><div><h3>${t(item.gameplayVideoUrl ? '공식 플레이 영상' : '실제 플레이 영상 준비 중',item.gameplayVideoUrl ? 'Official gameplay video' : 'Gameplay footage in preparation')}</h3><p>${videoNotice}</p>${item.gameplayVideoUrl ? `<a class="text-link" data-play href="${escape(item.gameplayVideoUrl)}">${t('YouTube 영상 재생','Play YouTube video')}</a>` : ''}</div></div></section>`;
+    const videoUrl = escape(item.gameplayVideoUrl);
+    if (!videoUrl) {
+      return `<section class="wrap section top-rule" id="gameplay-video">${head('GAMEPLAY VIDEO',t('플레이 영상','Gameplay video'))}<div class="video-slot"><div class="film-icon" aria-hidden="true"></div><div><h3>${t('실제 플레이 영상 준비 중','Gameplay footage in preparation')}</h3><p>${t('공식 영상이 준비되면 이곳에 공개합니다.','The official recording will be available here once it is ready.')}</p></div></div></section>`;
+    }
+    const direct = `<a class="text-link" href="${videoUrl}" target="_blank" rel="noopener">${t('YouTube에서 보기','Watch on YouTube')}</a>`;
+    return `<section class="wrap section top-rule" id="gameplay-video">
+      ${head('GAMEPLAY VIDEO',t('공식 플레이 영상','Official gameplay video'),direct)}
+      <div class="video-slot" data-video="${videoUrl}">
+        <a class="video-cover" data-play href="${videoUrl}" aria-label="${pick(item.title)} · ${t('YouTube 영상 재생','Play YouTube video')}">
+          ${photo(item.libraryArt || item.keyArt,'','(max-width: 1066px) 90vw, 960px')}
+          <span>${t('YouTube 영상 재생','Play YouTube video')}</span>
+        </a>
+      </div>
+    </section>`;
   }
   function detail(item) {
     const hero = item.id === product.id ? gameProfile(item) : `<div class="wrap breadcrumb">${link('games','GAMES','plain')}<span>/</span>${pick(item.title)}</div><section class="wrap detail-hero"><div>${eyebrow('GAME PROFILE')}<h1>${pick(item.title)}</h1><p class="native-title" lang="${t('en','ko')}">${t(item.title[1],item.title[0])}</p><p>${pick(item.pitch)}</p><div class="actions">${item.communityUrl ? btn(item.communityUrl,t('공식 라운지','Official lounge'),true) : ''}</div></div><figure>${photo(item.keyArt,pick(item.keyAlt),'(min-width: 850px) 53vw, 100vw',true)}<figcaption>${t('공식 홍보 이미지','Official promotional artwork')}</figcaption></figure></section>`;
     // Other titles can opt into their own profile without inheriting the debut game's metrics or beta plans.
     if (item.id !== product.id) return hero;
-    return hero + `<div class="jumpbar"><nav class="wrap" aria-label="${t('게임 소개 목차','Game profile sections')}">${[['overview',t('게임 정보','Overview')],['collection',t('카드 원화','Card art')],['screenshots',t('실제 플레이','Screenshots')],['gameplay-video',t('영상','Video')],['beta',t('베타 계획','Beta plans')],['readiness','QA']].map(([id,s])=>`<a href="#${id}">${s}</a>`).join('')}</nav></div>
+    return hero + `<div class="jumpbar"><nav class="wrap" aria-label="${t('게임 소개 목차','Game profile sections')}">${[['overview',t('게임 정보','Overview')],['collection',t('카드 원화','Card art')],['screenshots',t('실제 플레이','Screenshots')],['gameplay-video',t('영상','Video')],...(showOneStoreBetaPlan ? [['beta',t('베타 계획','Beta plans')]] : []),['readiness','QA']].map(([id,s])=>`<a href="#${id}">${s}</a>`).join('')}</nav></div>
     <section class="wrap section overview" id="overview"><div>${eyebrow('OVERVIEW')}<h2>${t('게임 정보','Game overview')}</h2></div>${rows([[t('장르','Genre'),pick(item.genre)],[t('개발사','Developer'),'FutureSoul.Games'],[t('플랫폼','Platforms'),item.platform+' · '+status],[t('지원 언어','Game languages'),t('한국어, 영어, 일본어, 중국어 번체','Korean, English, Japanese, Traditional Chinese')],[t('출시 예정 국가','Planned markets'),t('한국, 미국, 일본, 대만, 태국','South Korea, United States, Japan, Taiwan, Thailand')]])}</section>
     <section class="collection-block" id="collection"><div class="wrap section">${head('THE COLLECTION',t('퀸즈와 카드 원화','Queens & card art'),link('gallery',t('갤러리 전체 보기','Full gallery')))}<div class="stats">${[[item.cards,t('수집 카드 전체','collectible cards')],[item.ordinary,t('일반 카드','regular cards')],[item.platinum,t('플래티넘 카드','Platinum cards')]].map(([n,k])=>`<div><strong>${n}</strong><span>${k}</span></div>`).join('')}</div><p class="section-lead">${t(`카드마다 전용 기본 원화가 한 장씩 있어 총 ${item.illustrations}장을 수집할 수 있습니다. 플래티넘에는 보석으로 교환하는 148종과 튜토리얼 보상 아리아 1종이 포함됩니다.`,`Each collectible card has its own illustration, for a total of ${item.illustrations} base illustrations. The Platinum collection includes 148 gem-exchange cards and Aria, the tutorial reward.`)}</p>${artwork(portraits.slice(3))}</div></section>
-    <section class="wrap section">${head('GAMEPLAY',t('여섯 장으로 만드는 전략','A strategy built from six cards'))}${infoColumns(gameplaySections)}</section>${mediaGallery()}${video(item)}<div class="wrap">${beta()}</div><section class="wrap section" id="readiness">${head('DEVELOPMENT',t('테스트와 서비스 준비 현황','Testing & service preparation'))}${infoColumns(readiness)}</section>`;
+    <section class="wrap section">${head('GAMEPLAY',t('여섯 장으로 만드는 전략','A strategy built from six cards'))}${infoColumns(gameplaySections)}</section>${mediaGallery()}${video(item)}${showOneStoreBetaPlan ? `<div class="wrap">${beta()}</div>` : ''}<section class="wrap section" id="readiness">${head('DEVELOPMENT',t('테스트와 서비스 준비 현황','Testing & service preparation'))}${infoColumns(readiness)}</section>`;
   }
   const pages = {studio, games:gamesPage, news, contact, gallery};
   const main = page === 'home' ? homePage({t,url,product,pick}) :
@@ -169,7 +184,7 @@ function edition(lang, page) {
     page === '404' ? `<main id="main" class="wrap missing section">${eyebrow('FUTURESOUL.GAMES / 404')}<h1>페이지를 찾을 수 없습니다</h1><p lang="en">This page could not be found.</p><div class="actions">${btn('/','한국어 홈')}${btn('/en/','English home',true)}</div></main>` :
     `<main id="main">${game ? detail(game) : pages[page]()}</main>`;
   const names = {gallery:t('갤러리','Gallery'),privacy:t('개인정보처리방침','Website privacy policy'),'404':'페이지를 찾을 수 없습니다',home:t('공식 홈페이지','Official website'),studio:studioLabel,games:t('게임','Games'),news:t('새 소식','News'),contact:t('문의 및 제휴','Contact')};
-  const descriptions = {gallery:t('엘시아 퀸즈 택틱스의 캐릭터 원화와 실제 플레이 화면을 살펴보세요.','Explore the character artwork and in-game screenshots of Elysia Queens Tactics.'),privacy:t('FutureSoul.Games 공식 홈페이지 개인정보처리방침입니다.','Privacy policy for the FutureSoul.Games website.'),'404':'FutureSoul.Games 홈페이지로 돌아가기',home:t('꿈모아의 1인 모바일 게임 개발 스튜디오 FutureSoul.Games와 첫 작품 엘시아 퀸즈 택틱스를 소개합니다.', 'Meet DreamMoa’s independent mobile game studio and its debut title Elysia Queens Tactics.'),studio:t('꿈모아의 대표자, 개발 인원, IT 소프트웨어 개발 경험과 첫 게임 개발 실적을 소개합니다.', 'Meet the founder and discover the studio’s software experience and development record.'),games:pick(product.genre),news:betaDescription,contact:t('꿈모아 공식 이메일과 엘시아 퀸즈 택틱스 공식 커뮤니티 안내.','Official studio email and the Elysia Queens Tactics community.')};
+  const descriptions = {gallery:t('엘시아 퀸즈 택틱스의 캐릭터 원화와 실제 플레이 화면을 살펴보세요.','Explore the character artwork and in-game screenshots of Elysia Queens Tactics.'),privacy:t('FutureSoul.Games 공식 홈페이지 개인정보처리방침입니다.','Privacy policy for the FutureSoul.Games website.'),'404':'FutureSoul.Games 홈페이지로 돌아가기',home:t('꿈모아의 1인 모바일 게임 개발 스튜디오 FutureSoul.Games와 첫 작품 엘시아 퀸즈 택틱스를 소개합니다.', 'Meet DreamMoa’s independent mobile game studio and its debut title Elysia Queens Tactics.'),studio:t('꿈모아의 대표자, 개발 인원, IT 소프트웨어 개발 경험과 첫 게임 개발 실적을 소개합니다.', 'Meet the founder and discover the studio’s software experience and development record.'),games:pick(product.genre),news:showOneStoreBetaPlan ? betaDescription : newsDescription,contact:t('꿈모아 공식 이메일과 엘시아 퀸즈 택틱스 공식 커뮤니티 안내.','Official studio email and the Elysia Queens Tactics community.')};
   const title = (game ? pick(game.title) : names[page]) + ' | FutureSoul.Games';
   const description = game ? pick(game.pitch) : descriptions[page];
   return `<!doctype html>
