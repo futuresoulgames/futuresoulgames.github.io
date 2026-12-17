@@ -26,7 +26,7 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html privacy.html 404.html .nojekyll _site/
-          cp -r assets _site/assets
+          cp -r assets studio games news contact en _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
